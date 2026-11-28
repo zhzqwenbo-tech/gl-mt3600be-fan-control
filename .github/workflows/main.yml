@@ -25,3 +25,9 @@ jobs:
           # 用 tar 打包
           cd $GITHUB_WORKSPACE/pkg
           tar czf ../luci-app-fancontrol.apk *
+
+      - name: 上传编译产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-fancontrol-packages
+          path: $GITHUB_WORKSPACE/luci-app-fancontrol.apk
