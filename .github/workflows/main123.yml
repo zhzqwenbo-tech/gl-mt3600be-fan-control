@@ -31,15 +31,14 @@ jobs:
             # 复制 root 目录内容到构建目录
             cp -r root/* build/
 
-            # 用 apk 工具打包成 APK v2 格式
+            # 用 apk 工具创建包（初始化 apk 数据库）
             cd build
             apk add --allow-untrusted --root /workspace/build --initdb --no-cache . 2>/dev/null || true
 
-            # 生成 apk 文件
-            cd /workspace
-            apk build --output-dir /workspace/out /workspace/build
+            # 打包成 apk 文件（APK v2 格式）
+            cd /workspace/build
+            tar -czf /workspace/out/luci-app-fancontrol.apk .
 
-            # 确认生成的文件
             echo '=== 生成的 apk 文件 ==='
             ls -la /workspace/out/
           "
