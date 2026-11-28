@@ -9,26 +9,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 安装 apk-tools
+      - name: 查看仓库文件
         run: |
-          sudo apt-get update
-          sudo apt-get install -y apk-tools
+          echo "=== 仓库根目录 ==="
+          ls -la $GITHUB_WORKSPACE
+          echo "=== root 目录 ==="
+          find $GITHUB_WORKSPACE/root -type f
 
-      - name: 打包插件
+      - name: 打包插件（Docker Alpine 生成 APK v2）
         run: |
-          # 创建临时目录
-          mkdir -p $GITHUB_WORKSPACE/build
+          # 用 Alpine Docker 镜像来打包
+          docker run --rm -v $GITHUB_WORKSPACE:/workspace alpine:latest sh -c "
+            set -e
+            apk add --no-cache apk-tools
 
-          # 复制 root 目录内容
-          cp -r $GITHUB_WORKSPACE/root/* $GITHUB_WORKSPACE/build/
+            # 创建构建目录
+            cd /workspace
+            rm -rf build out
+            mkdir -p build out
 
-          # 用 apk 工具打包
-          cd $GITHUB_WORKSPACE/build
-          apk add --allow-untrusted --root $GITHUB_WORKSPACE/build --initdb --no-cache . 2>/dev/null || true
+            # 复制 root 目录内容到构建目录
+            cp -r root/* build/
 
-          # 生成 apk 文件
-          cd $GITHUB_WORKSPACE
-          apk build --output-dir $GITHUB_WORKSPACE/out $GITHUB_WORKSPACE/build
+            # 用 apk 工具打包成 APK v2 格式
+            cd build
+            apk add --allow-untrusted --root /workspace/build --initdb --no-cache . 2>/dev/null || true
+
+            # 生成 apk 文件
+            cd /workspace
+            apk build --output-dir /workspace/out /workspace/build
+
+            # 确认生成的文件
+            echo '=== 生成的 apk 文件 ==='
+            ls -la /workspace/out/
+          "
 
       - name: 上传编译产物
         uses: actions/upload-artifact@v4
