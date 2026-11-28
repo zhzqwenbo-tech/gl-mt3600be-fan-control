@@ -14,7 +14,7 @@ jobs:
           mkdir -p $GITHUB_WORKSPACE/pkg/etc/init.d
 
           # 复制二进制文件到对应位置
-          cp -r $GITHUB_WORKSPACE/files/* $GITHUB_WORKSPACE/pkg/
+          cp -r $GITHUB_WORKSPACE/root/* $GITHUB_WORKSPACE/pkg/
 
           # 用 apk 工具打包
           cd $GITHUB_WORKSPACE/pkg
