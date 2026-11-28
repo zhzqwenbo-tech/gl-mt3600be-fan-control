@@ -1,0 +1,13 @@
+- name: 打包插件
+  run: |
+    # 创建 apk 包目录结构
+    mkdir -p $GITHUB_WORKSPACE/pkg/usr/bin
+    mkdir -p $GITHUB_WORKSPACE/pkg/etc/init.d
+
+    # 复制二进制文件到对应位置
+    cp -r $GITHUB_WORKSPACE/root/* $GITHUB_WORKSPACE/pkg/
+
+    # 用 apk 工具打包
+    cd $GITHUB_WORKSPACE/pkg
+    apk add --allow-untrusted --root . --initdb
+    apk build --output $GITHUB_WORKSPACE/luci-app-fancontrol.apk .
