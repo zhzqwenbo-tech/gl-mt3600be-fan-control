@@ -36,4 +36,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: luci-app-fancontrol-packages
-          path: luci-app-fancontrol.apk
+          path: ./luci-app-fancontrol.apk
