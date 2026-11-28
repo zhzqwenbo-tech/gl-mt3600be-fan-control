@@ -7,16 +7,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - name: 查看仓库文件
+        run: |
+          ls -la $GITHUB_WORKSPACE
+          ls -la $GITHUB_WORKSPACE/root
+
       - name: 打包插件
         run: |
           # 创建 apk 包目录结构
-          mkdir -p $GITHUB_WORKSPACE/pkg/usr/bin
-          mkdir -p $GITHUB_WORKSPACE/pkg/etc/init.d
+          mkdir -p $GITHUB_WORKSPACE/pkg
 
-          # 复制二进制文件到对应位置
+          # 复制 root 目录内容到对应位置
           cp -r $GITHUB_WORKSPACE/root/* $GITHUB_WORKSPACE/pkg/
 
-          # 用 apk 工具打包
+          # 用 tar 打包
           cd $GITHUB_WORKSPACE/pkg
-          apk add --allow-untrusted --root . --initdb
-          apk build --output $GITHUB_WORKSPACE/luci-app-fancontrol.apk .
+          tar czf ../luci-app-fancontrol.apk *
