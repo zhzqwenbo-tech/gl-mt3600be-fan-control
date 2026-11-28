@@ -1,45 +1,13 @@
-name: Build luci-app-fancontrol
+- name: 打包插件
+  run: |
+    # 创建 apk 包目录结构
+    mkdir -p $GITHUB_WORKSPACE/pkg
 
-on:
-  workflow_dispatch:
+    # 复制 root 目录内容到对应位置
+    cp -r $GITHUB_WORKSPACE/root/* $GITHUB_WORKSPACE/pkg/
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+    # 用 tar 打包（用 -C 指定工作目录）
+    tar -C $GITHUB_WORKSPACE/pkg -czf $GITHUB_WORKSPACE/luci-app-fancontrol.apk .
 
-      - name: 查看仓库文件
-        run: |
-          echo "=== 仓库根目录 ==="
-          ls -la $GITHUB_WORKSPACE
-          echo "=== root 目录 ==="
-          ls -la $GITHUB_WORKSPACE/root
-          echo "=== root 目录下所有文件 ==="
-          find $GITHUB_WORKSPACE/root -type f
-
-      - name: 打包插件
-        run: |
-          # 创建 apk 包目录结构
-          mkdir -p $GITHUB_WORKSPACE/pkg
-
-          # 复制 root 目录内容到对应位置
-          cp -r $GITHUB_WORKSPACE/root/* $GITHUB_WORKSPACE/pkg/
-
-          # 查看 pkg 目录内容
-          echo "=== pkg 目录内容 ==="
-          find $GITHUB_WORKSPACE/pkg -type f
-
-          # 用 tar 打包
-          cd $GITHUB_WORKSPACE/pkg
-          tar czf ../luci-app-fancontrol.apk *
-
-          # 确认 apk 文件生成
-          echo "=== apk 文件 ==="
-          ls -la $GITHUB_WORKSPACE/luci-app-fancontrol.apk
-
-      - name: 上传编译产物
-        uses: actions/upload-artifact@v4
-        with:
-          name: luci-app-fancontrol-packages
-          path: $GITHUB_WORKSPACE/luci-app-fancontrol.apk
+    # 确认 apk 文件生成
+    ls -la $GITHUB_WORKSPACE/luci-app-fancontrol.apk
