@@ -1,0 +1,37 @@
+name: Build luci-app-fancontrol
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 apk-tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apk-tools
+
+      - name: 打包插件
+        run: |
+          # 创建临时目录
+          mkdir -p $GITHUB_WORKSPACE/build
+
+          # 复制 root 目录内容
+          cp -r $GITHUB_WORKSPACE/root/* $GITHUB_WORKSPACE/build/
+
+          # 用 apk 工具打包
+          cd $GITHUB_WORKSPACE/build
+          apk add --allow-untrusted --root $GITHUB_WORKSPACE/build --initdb --no-cache . 2>/dev/null || true
+
+          # 生成 apk 文件
+          cd $GITHUB_WORKSPACE
+          apk build --output-dir $GITHUB_WORKSPACE/out $GITHUB_WORKSPACE/build
+
+      - name: 上传编译产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-fancontrol-packages
+          path: $GITHUB_WORKSPACE/out/*.apk
